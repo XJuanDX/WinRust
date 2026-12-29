@@ -124,7 +124,7 @@ pub(super) unsafe fn on_mouse(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM, k: Kin
                 } else if a == Act::StartScroll {
                     start_bar::press(hw, y);
                 } else if let Act::PinItem(idx) = a {
-                    if crate::start_win7() {
+                    if crate::start_win7() || crate::start_metro() {
                         run_act(a, rc, x);
                     } else {
                         PIN_DRAG.set(Some(PinDrag { src: PinDragSrc::Top(idx), down: (x, y), cur: (x, y), active: false, dirty: false }));
@@ -176,11 +176,11 @@ pub(super) unsafe fn on_mouse(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM, k: Kin
                         app_menu_path(hw, &path, x, y);
                     }
                 }
-                (Kind::Start, Some((_, Act::Power(1)))) if !crate::start_win7() => {
+                (Kind::Start, Some((_, Act::Power(1)))) if !crate::start_win7() && !crate::start_metro() => {
                     power_menu_at(hw, POINT { x, y }, |x| crate::sleep_menu(x));
                     return 0;
                 }
-                (Kind::Start, Some((_, Act::Power(2)))) if !crate::start_win7() => {
+                (Kind::Start, Some((_, Act::Power(2)))) if !crate::start_win7() && !crate::start_metro() => {
                     power_menu_at(hw, POINT { x, y }, |x| crate::restart_menu(x));
                     return 0;
                 }
@@ -306,6 +306,16 @@ pub(super) unsafe fn on_mouse(hw: HWND, msg: u32, wp: WPARAM, lp: LPARAM, k: Kin
                         let max_y = win7_max_scroll();
                         SCROLL_Y.set(SCROLL_Y.get().saturating_add(dy).clamp(0, max_y));
                         clear_tile_glide();
+                        InvalidateRect(hw, null(), 0);
+                    }
+                    return 0;
+                }
+            } else if crate::start_metro() && !(OPEN_PIN_GROUP.get().is_some() && QUERY.with_borrow(|q| q.is_empty())) {
+                if let Some(dy) = winrust_common::touch::vertical_pan_logical(hw, lp, crate::sc(96).max(96) as u32) {
+                    if dy != 0 {
+                        let (w, h) = size(Kind::Start);
+                        let max_y = metro::metro_max_scroll(w, h);
+                        SCROLL_Y.set(SCROLL_Y.get().saturating_add(dy).clamp(0, max_y));
                         InvalidateRect(hw, null(), 0);
                     }
                     return 0;
