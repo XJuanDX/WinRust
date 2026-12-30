@@ -46,6 +46,8 @@ pub(crate) enum Row {
     Reveal(u32, bool, Box<Row>),
     /// Topbar live preview (`kind`: 0 clock, 1 island, 2 bar, 3 buttons) or 4-card position picker.
     BarPreview(u8, u8), BarPosition(u8), PowerOrder, BarMenuItem(u8, bool, bool), CtxMenuItem(usize, bool, bool, String, bool),
+    /// Theme Builder live preview card (2 rows tall).
+    ThemePreview(u8),
 }
 /// What a slider sets.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -129,6 +131,7 @@ pub(crate) enum Op {
     Look(u8), Aurora, Terminal, // WinRust look settings (look.rs), the Aurora backdrop toggle (glass/back.rs), the WinRust look in Windows Terminal
     Appearance(crate::look::Appearance),
     CaelestiaMode, // light, dark or auto, only under the Caelestia style
+    Builder(crate::theme_builder::Field),
     Gallery, // show or hide the standard WinRust styles below this row
     BarOpt(u8), // a %APPDATA% choice of topbar, see topbar_opts
     BarFlag(u8), StartList, StartGroups, // topbar flag; Start list and letter groups
@@ -197,6 +200,7 @@ pub(crate) enum Cmd {
     /// Removes one of the user's own videos after a second click on its trash button.
     RemoveVideo(String),
     ResetColors,
+    ThemeBuilder(crate::theme_builder::Action),
     OpenPage(usize),
     BarAction(u8),
     CtxMenuAction(u8),
@@ -275,6 +279,8 @@ pub(crate) enum Prompt {
     Ipv4(String),
     /// Custom Explorer context menu entry: "Label | Executable | [Args] | [all/file/dir]".
     CtxCustom,
+    /// Theme Builder save name (prefill) or `WINRUST-LOOK-1:` import code.
+    ThemeName(String), ThemeImport,
 }
 
 /// Desktop pixels <-> device pixels of the arrangement picture.
