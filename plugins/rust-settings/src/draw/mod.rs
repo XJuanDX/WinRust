@@ -31,8 +31,7 @@ pub(crate) struct Theme {
     pub(crate) on_accent: u32,
 }
 
-#[cfg(test)]
-pub(super) fn theme_for(p: &winrust_common::style::Pal, s: winrust_common::style::Style, custom: Option<[u32; 8]>, aurora_on: bool, card: u32) -> Theme {
+pub(crate) fn theme_for(p: &winrust_common::style::Pal, s: winrust_common::style::Style, custom: Option<[u32; 8]>, aurora_on: bool, card: u32) -> Theme {
     use winrust_common::style as st;
     let (good, warn, bad) = (st::GOOD, st::WARN, st::BAD);
     let custom_at = |i: usize| custom.and_then(|c| (c[i] != u32::MAX).then_some(c[i]));

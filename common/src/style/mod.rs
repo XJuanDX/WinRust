@@ -258,6 +258,10 @@ impl Style {
             _ => None,
         }
     }
+    /// Native Windows 11 light or dark style (uses the dynamic Windows accent and 3-row Explorer chrome).
+    pub fn is_win11(self) -> bool {
+        matches!(self.name(), "win11-light" | "win11-dark")
+    }
     /// Dark text on a light background.
     pub fn light(self) -> bool {
         matches!(

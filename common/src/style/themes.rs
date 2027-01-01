@@ -79,6 +79,7 @@ impl Theme {
     /// and `None` leaves the user's current UI font untouched. When `reset_side_if_none` is true, `extra.side == None`
     /// clears `side.txt` via `reset_side()`. When `atmos_locked` is true, custom colours are not overwritten.
     pub fn try_apply(&self, reset_side_if_none: bool, atmos_locked: bool) -> std::io::Result<()> {
+        super::try_set_style(self.style)?;
         super::try_set_bar_opacity(self.opacity)?;
         if !atmos_locked {
             save_colors(self.colors)?;
@@ -102,7 +103,6 @@ impl Theme {
         if let Some(b) = self.extra.align_left { try_set_align_left(b)?; }
         if let Some(b) = self.extra.start_left { try_set_start_left(b)?; }
         if let Some(b) = self.extra.floating { set_floating(b); }
-        super::try_set_style(self.style)?;
         Ok(())
     }
     /// Switches every WinRust window to this look, applying only the extended fields that are `Some`.

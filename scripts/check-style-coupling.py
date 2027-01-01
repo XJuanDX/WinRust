@@ -35,7 +35,6 @@ ALLOWLIST = {
     'plugins/topbar/src/geometry.rs': 1,                    # legacy mac() helper
     'plugins/topbar/src/notify_ui/preview_export.rs': 1,    # offline Lagoon preview fixture
     'plugins/topbar/src/notify_ui/preview_v5_4.rs': 1,      # offline Lagoon preview fixture
-    'plugins/topbar/src/settings/reset.rs': 1,              # reset theme to Style::Normal
     'plugins/view-bar-spotify/src/theme.rs': 2,             # standalone widget fallback theme
 }
 

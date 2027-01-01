@@ -94,9 +94,9 @@ pub fn pal() -> &'static Pal {
     if let Some(t) = super::atmos::current() { return &t.pal; }
     let mut resolved = super::resolved().pal;
     let s = super::style();
-    if matches!(s, super::Style::Win11Light | super::Style::Win11Dark)
+    if s.is_win11()
         && custom_colors().unwrap_or([u32::MAX; 8])[4] == u32::MAX
-        && let Some(acc) = super::windows_accent::current(s == super::Style::Win11Light)
+        && let Some(acc) = super::windows_accent::current(s.light())
     {
         resolved.accent = acc;
     }
@@ -133,7 +133,7 @@ pub fn resolve_pal(s: Style, colors: [u32; 8]) -> Pal {
     if let Some(t) = super::atmos::current() {
         return t.pal;
     }
-    let base = if s == Style::Mac && super::glass::mac_light() {
+    let base = if super::preset_for(s).palette.source == PaletteSource::Adaptive && super::glass::mac_light() {
         &MAC_LIGHT
     } else {
         &PALS[ALL.iter().position(|&v| v == s).unwrap_or(0)]
@@ -279,7 +279,7 @@ pub fn card() -> u32 {
 
 /// Text and glyphs drawn on an accent fill.
 pub fn on_accent() -> u32 {
-    if matches!(super::style(), super::Style::Win11Light | super::Style::Win11Dark) {
+    if super::style().is_win11() {
         return on_win11_accent(pal().accent);
     }
     let r = super::resolved();
