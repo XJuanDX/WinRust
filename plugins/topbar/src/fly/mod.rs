@@ -67,7 +67,7 @@ use wheel::*;
 use wnd::{proc, unfocused_unwatch, unfocused_watch};
 pub(crate) use wnd::{on_external_foreground, open_window};
 pub use panel::{close, close_now, init, preview_start, toggle, toggle_click};
-pub(crate) use panel::{move_over_pill, preview_type, raise_metro_fullscreen, sweep_ghost, toggle_month, typed};
+pub(crate) use panel::{metro_fullscreen_open, move_over_pill, preview_type, raise_metro_fullscreen, sweep_ghost, toggle_month, typed};
 pub(crate) use pos::{move_menu, move_to_bar};
 pub use state::{MItem, sleep_now};
 pub(crate) use state::{active_hwnd, menu_row_h, menu_width};
@@ -200,7 +200,7 @@ const WM_APP_ICON: u32 = WM_APP + 20;
 const ICON_TIMER: usize = 7; // icons that finished loading are shown together, not with a repaint each
 const RECLAIM_TIMER: usize = 8; // reclaims focus from stock Start when it briefly steals activation
 const WIFI_RESIZE_TIMER: usize = 10; // applies a Wi-Fi panel resize deferred after a switch press (#4473)
-pub(super) const XP_CASCADE_TIMER: usize = 12; // delayed hover-open / safe-triangle close for XP "All Programs"
+pub(super) const XP_CASCADE_TIMER: usize = 13; // delayed hover-open / safe-triangle close for XP "All Programs"
 const WM_APP_APPS: u32 = WM_APP + 21;
 /// Start's height below its app list: the gap and the power buttons.
 const START_FOOT: i32 = 112;

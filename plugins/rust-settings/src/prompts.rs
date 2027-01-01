@@ -43,7 +43,6 @@ pub(super) unsafe fn open_prompt(hwnd: HWND, pr: Prompt) {
         }
         SendMessageW(ed, WM_SETFONT, font as usize, 0);
         SendMessageW(ed, EM_LIMITTEXT, limit, 0);
-        SendMessageW(ed, EM_SETMARGINS, 3, (6 * dpi / 96 * 0x10001) as isize); // left and right
         if let Prompt::Dns(prefill) | Prompt::Ipv4(prefill) | Prompt::ThemeName(prefill) = &pr
             && !prefill.is_empty() {
                 SetWindowTextW(ed, wide(prefill).as_ptr());

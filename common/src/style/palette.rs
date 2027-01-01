@@ -1,6 +1,6 @@
 //! Built-in style palettes, custom colour overrides, and colour mixing helpers.
 use super::{
-    Cached, CardAnchor, OnAccentMode, PaletteSource, broadcast, data_file, own,
+    ALL, Cached, CardAnchor, OnAccentMode, PaletteSource, Style, broadcast, data_file, own,
     windows_looks, write_file,
 };
 use std::io;
@@ -279,12 +279,15 @@ pub fn card() -> u32 {
 
 /// Text and glyphs drawn on an accent fill.
 pub fn on_accent() -> u32 {
-<<<<<<< HEAD
-    let p = pal();
-    if matches!(style(), Style::Win11Light | Style::Win11Dark) {
-        return on_win11_accent(p.accent);
+    if matches!(super::style(), super::Style::Win11Light | super::Style::Win11Dark) {
+        return on_win11_accent(pal().accent);
     }
-    if style().light() || matches!(style(), Style::Ruby | Style::Mac) || dark(p.accent) { rgb(255, 255, 255) } else { p.bg }
+    let r = super::resolved();
+    match r.on_accent {
+        OnAccentMode::AlwaysWhite => rgb(255, 255, 255),
+        OnAccentMode::AlwaysBg => r.pal.bg,
+        OnAccentMode::Auto => if r.light || dark(r.pal.accent) { rgb(255, 255, 255) } else { r.pal.bg },
+    }
 }
 
 fn accent_lum(accent: u32) -> u32 {
@@ -294,14 +297,6 @@ fn accent_lum(accent: u32) -> u32 {
 
 fn on_win11_accent(accent: u32) -> u32 {
     if accent_lum(accent) < 140_000 { rgb(255, 255, 255) } else { rgb(26, 26, 26) }
-=======
-    let r = super::resolved();
-    match r.on_accent {
-        OnAccentMode::AlwaysWhite => rgb(255, 255, 255),
-        OnAccentMode::AlwaysBg => r.pal.bg,
-        OnAccentMode::Auto => if r.light || dark(r.pal.accent) { rgb(255, 255, 255) } else { r.pal.bg },
-    }
->>>>>>> feat/win-classic-post-e7
 }
 
 /// Too dark for dark text on it: only an accent the user picked is.
@@ -329,11 +324,8 @@ pub(super) fn refresh_colors_if_stale() {
 pub(super) fn invalidate_colors() {
     COLORS.invalidate();
     super::scheme::invalidate();
-<<<<<<< HEAD
     super::windows_accent::invalidate();
-=======
     super::overrides_io::bump_overrides_gen();
->>>>>>> feat/win-classic-post-e7
 }
 
 #[cfg(test)]
