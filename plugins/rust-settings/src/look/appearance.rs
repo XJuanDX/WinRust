@@ -89,6 +89,11 @@ impl Appearance {
     }
 }
 
+pub(crate) fn colors_locked() -> bool {
+    if atmos::current().is_none() { return false; }
+    note(tr!("rust_settings.your_colors_are_preserved_select_origina").into());
+    true
+}
 #[cfg(test)]
 mod tests {
     use super::*;

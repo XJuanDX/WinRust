@@ -49,7 +49,7 @@ pub(super) fn invalidate_corners() {
 }
 
 /// Whether `s` has square corners with the choice `c`. Explicit `Round`/`Square` overrides every style, including Win98.
-pub(super) fn square_with(s: Style, c: Corners) -> bool {
+pub fn square_with(s: Style, c: Corners) -> bool {
     match c {
         Corners::Style => super::preset_for(s).chrome.corners == CornerMode::Square,
         Corners::Round => false,

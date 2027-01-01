@@ -3,7 +3,7 @@
 use super::*;
 
 pub(super) unsafe fn reset_section(h: HWND, s: usize) {
-    use i18n::style::{self as st, Style};
+    use i18n::style as st;
     if bar_settings_locked() && s != 7 {
         RESET_ARMED.set(false);
         InvalidateRect(h, null(), 0);
@@ -14,7 +14,7 @@ pub(super) unsafe fn reset_section(h: HWND, s: usize) {
     }
     match s {
         0 => {
-            st::Theme { name: String::new(), style: Style::Normal, colors: [u32::MAX; 8], opacity: 100 }.apply();
+            st::Theme::default().apply();
             let _ = st::try_reset_overrides_to_preset();
             crate::set_opt(Opt::PreviewGlass, 1);
             off!(Opt::DimIdle, Opt::DimStrength, Opt::DimDelay, Opt::FlatBar, Opt::OpaqueMaximized, Opt::ClickThroughGaps, Opt::NoTrayLine, Opt::StartWin7, Opt::StartMetro, Opt::StartMetroFull);

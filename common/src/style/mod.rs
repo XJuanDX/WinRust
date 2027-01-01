@@ -34,6 +34,7 @@ mod screens;
 pub mod spec;
 mod storage;
 pub mod sys_ctx;
+mod theme_extra;
 mod themes;
 mod windows_accent;
 pub mod tokens_io;
@@ -70,7 +71,7 @@ pub use hc_map::{
     resolve_hc_source, SystemHighContrastColors, HighContrastSource,
     HighContrastRenderPolicy,
 };
-pub use corners::{CORNERS, Corners, corners, try_set_corners};
+pub use corners::{CORNERS, Corners, corners, square_with, try_set_corners};
 pub use dwm::{claim_caption, dark_title_bar_attr, recompute_frame, release_caption, set_dark_title_bar};
 pub use era_variants::{ClassicEra, ClassicEraProfile, EraVariant, HighContrastPreset, HcPalette, hc_palette, profile_for_variant};
 pub use font_probe::{font_family_installed, icon_face_for};
@@ -98,7 +99,7 @@ pub use overrides_io::{
 };
 pub use palette::{
     BAD, COLOR_NAMES, GOOD, MAC_LIGHT, PALS, Pal, WARN, bar_icon_ink, bar_pal, card, custom_colors, icon_ink, mix, on_accent, pal,
-    reset_custom, rgb, set_custom_color, try_reset_custom, try_set_custom_color,
+    reset_custom, resolve_pal, rgb, set_custom_color, try_reset_custom, try_set_custom_color,
 };
 pub use presets::preset_for;
 pub use resolve::{ResolveContext, is_overridden, project_bar_palette, resolve, resolve_with_ctx, switch_preset_overrides};
@@ -115,7 +116,8 @@ pub use sys_ctx::{
     ensure_system_theme_listener, refresh_system_theme_context, system_theme_context,
     system_theme_generation,
 };
-pub use themes::{Theme, reset_all, save_themes, themes, themes_from_text, themes_text};
+pub use theme_extra::ThemeExtra;
+pub use themes::{MAX_SHARE_CODE_BYTES, Theme, reset_all, save_themes, themes, themes_from_text, themes_text, try_save_themes};
 pub use typography::{TextRenderPolicy, TypeScale, TypeStyle, TypographyRole, pick_installed_family};
 pub use windows_looks::{
     WindowsLooks, following_windows, refresh_windows_look, set_windows_looks, windows_looks,
@@ -123,7 +125,7 @@ pub use windows_looks::{
 
 use bar::{clear_tray_all, invalidate_all as invalidate_bar, invalidate_opacity};
 use cache::{Cached, CachedU8, Flag, now_ms, stale};
-use corners::{invalidate_corners, square_with};
+use corners::invalidate_corners;
 use fonts::invalidate_fonts;
 use glass::invalidate_glass;
 use palette::{colors_text, invalidate_colors, parse_colors, save_colors};
@@ -430,7 +432,7 @@ mod tests {
         let mut c = [u32::MAX; 8];
         c[0] = rgb(1, 2, 3);
         c[4] = rgb(250, 128, 0);
-        let t = Theme { name: "Ночь\tтест".into(), style: Style::Ruby, colors: c, opacity: 70 };
+        let t = Theme { name: "Ночь\tтест".into(), style: Style::Ruby, colors: c, opacity: 70, ..Theme::default() };
         let back = Theme::parse(&t.line()).unwrap();
         assert_eq!(back.name, "Ночь тест");
         assert_eq!((back.style, back.colors, back.opacity), (Style::Ruby, c, 70));
@@ -446,8 +448,8 @@ mod tests {
         let mut c = [u32::MAX; 8];
         c[4] = rgb(250, 128, 0);
         let looks = vec![
-            Theme { name: "Ночь".into(), style: Style::Ruby, colors: c, opacity: 70 },
-            Theme { name: "Day".into(), style: Style::Win11Light, colors: [u32::MAX; 8], opacity: 100 },
+            Theme { name: "Ночь".into(), style: Style::Ruby, colors: c, opacity: 70, ..Theme::default() },
+            Theme { name: "Day".into(), style: Style::Win11Light, colors: [u32::MAX; 8], opacity: 100, ..Theme::default() },
         ];
         let text = themes_text(&looks);
         assert_eq!(themes_from_text(&text), looks);
@@ -462,7 +464,7 @@ mod tests {
         let mut c = [u32::MAX; 8];
         c[0] = rgb(1, 2, 3);
         c[6] = rgb(200, 100, 50);
-        let t = Theme { name: "Ночь 🌙".into(), style: Style::Mac, colors: c, opacity: 70 };
+        let t = Theme { name: "Ночь 🌙".into(), style: Style::Mac, colors: c, opacity: 70, ..Theme::default() };
         let code = t.share_code();
         assert!(code.starts_with("WINRUST-LOOK-1:") && !code.contains(char::is_whitespace));
         let back = Theme::from_share_code(&format!("```text\n{code}\n```\n")).unwrap();

@@ -46,6 +46,8 @@ pub(crate) enum Row {
     Reveal(u32, bool, Box<Row>),
     /// Topbar live preview (`kind`: 0 clock, 1 island, 2 bar, 3 buttons) or 4-card position picker.
     BarPreview(u8, u8), BarPosition(u8), PowerOrder, BarMenuItem(u8, bool, bool), CtxMenuItem(usize, bool, bool, String, bool),
+    /// Theme Builder live preview card (2 rows tall).
+    ThemePreview(u8),
 }
 /// What a slider sets.
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -134,6 +136,7 @@ pub(crate) enum Op {
     AdvancedEngine(crate::look::era_variants_ui::AdvancedEngineOpt),
     KeepOverrides, // keep overrides when switching presets (off by default)
     OpaqueMaximized, // the bar turns fully opaque while a window is maximized on its monitor
+    Builder(crate::theme_builder::Field),
     Gallery, // show or hide the standard WinRust styles below this row
     BarOpt(u8), // a %APPDATA% choice of topbar, see topbar_opts
     BarFlag(u8), StartList, StartGroups, // topbar flag; Start list and letter groups
@@ -203,6 +206,7 @@ pub(crate) enum Cmd {
     RemoveVideo(String),
     ResetColors,
     ResetToPreset,
+    ThemeBuilder(crate::theme_builder::Action),
     OpenPage(usize),
     BarAction(u8),
     CtxMenuAction(u8),
@@ -281,6 +285,8 @@ pub(crate) enum Prompt {
     Ipv4(String),
     /// Custom Explorer context menu entry: "Label | Executable | [Args] | [all/file/dir]".
     CtxCustom,
+    /// Theme Builder save name (prefill) or `WINRUST-LOOK-1:` import code.
+    ThemeName(String), ThemeImport,
 }
 
 /// Desktop pixels <-> device pixels of the arrangement picture.

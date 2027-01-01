@@ -10,7 +10,7 @@ pub(crate) mod colors;
 pub(crate) mod era_variants_ui;
 pub(crate) mod overrides_ui;
 pub(crate) mod switches;
-pub(crate) use appearance::{Appearance, appearance_rows};
+pub(crate) use appearance::{Appearance, appearance_rows, colors_locked};
 
 /// The gallery: GALLERY_COLS cards a line, each line two rows tall.
 pub(super) const GALLERY_COLS: usize = 4;
@@ -19,7 +19,7 @@ pub(super) const SWATCHES: usize = 8;
 /// The looks offered for wintools: the bar's, or light / dark with Windows' apps.
 const TOOLS_STYLES: [st::OwnStyle; 2] = [st::OwnStyle::Bar, st::OwnStyle::Windows];
 
-fn write_denied_note() {
+pub(crate) fn write_denied_note() {
     note(tr!("rust_settings.this_setting_cannot_be_written_yet_updat").to_string());
 }
 
@@ -230,7 +230,7 @@ fn shown() -> [u32; SWATCHES] {
     [p.bg, p.line, p.hover, p.active, p.accent, p.text, p.dim, st::icon_ink()]
 }
 
-fn color_name(i: usize) -> &'static str {
+pub(crate) fn color_name(i: usize) -> &'static str {
     match i {
         0 => tr!("rust_settings.background"),
         1 => tr!("rust_settings.lines"),
