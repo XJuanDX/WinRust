@@ -146,6 +146,7 @@ pub(crate) unsafe fn apply_hide_method(hwnd: super::HWND, method: HideMethod) {
             );
         }
         HideMethod::Topmost => {
+            let z = if super::fly::metro_fullscreen_open() { super::SWP_NOZORDER } else { 0 };
             super::SetWindowPos(
                 hwnd,
                 super::HWND_TOPMOST,
@@ -153,7 +154,7 @@ pub(crate) unsafe fn apply_hide_method(hwnd: super::HWND, method: HideMethod) {
                 0,
                 0,
                 0,
-                super::SWP_NOMOVE | super::SWP_NOSIZE | super::SWP_NOACTIVATE | super::SWP_SHOWWINDOW,
+                super::SWP_NOMOVE | super::SWP_NOSIZE | super::SWP_NOACTIVATE | super::SWP_SHOWWINDOW | z,
             );
         }
     }
